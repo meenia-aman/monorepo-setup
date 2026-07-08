@@ -3,7 +3,7 @@ import { ErrorType } from "../middleware/error.middleware.js";
 type apiErrorType = {
   statusCode: number;
   message: string;
-  errors?: any[];
+  errors?: ErrorType[];
 };
 
 /**
@@ -14,7 +14,7 @@ type apiErrorType = {
  * @param {Object} params - The error parameters.
  * @param {number} params.statusCode - HTTP status code associated with the error.
  * @param {string} params.message - A descriptive error message.
- * @param {any[]} [params.errors=[]] - Additional error details or validation errors.
+ * @param {ErrorType[]} [params.errors=[]] - Additional error details or validation errors.
  *
  */
 

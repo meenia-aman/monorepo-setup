@@ -2,12 +2,17 @@ import {
   OpenAPIRegistry,
   OpenApiGeneratorV3,
 } from "@asteasolutions/zod-to-openapi";
-import { OpenAPIObject } from "@asteasolutions/zod-to-openapi/dist/types.js";
 import { envConfig } from "./env.config.js";
 
 export const registry = new OpenAPIRegistry();
 
-export const generateOpenApiDocument = (): OpenAPIObject => {
+registry.registerComponent("securitySchemes", "bearerAuth", {
+  type: "http",
+  scheme: "bearer",
+  bearerFormat: "JWT",
+});
+
+export const generateOpenApiDocument = (): object => {
   const generator = new OpenApiGeneratorV3(registry.definitions);
 
   const document = generator.generateDocument({

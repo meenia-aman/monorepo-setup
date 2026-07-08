@@ -1,5 +1,6 @@
 import type { Response } from "express";
 import ApiError from "./api.error.js";
+import { ErrorType } from "../middleware/error.middleware.js";
 /**
  * @description A utility class to ensure consistent response structure across the API, including status code,
  * success indicator, message, and optional data payload. It provides a method to send
@@ -74,7 +75,7 @@ export default class ApiResponse<T = unknown> {
   }: {
     statusCode: number;
     message: string;
-    errors?: any[];
+    errors?: ErrorType[];
   }): never {
     throw new ApiError({ statusCode, message, errors });
   }

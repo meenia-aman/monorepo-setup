@@ -1,8 +1,13 @@
 import { User } from "../../../generated/prisma/client.js";
-import { RegisterUserType } from "./user.type.js";
+
+export type RegisterUserData = {
+  name?: string;
+  email: string;
+  passwordHash: string;
+};
 
 export interface IUserRepository {
-  fintById(email: String): Promise<User | null>;
-  findByEmail(email: String): Promise<User | null>;
-  create(data: RegisterUserType): Promise<User>;
+  findById(id: string): Promise<User | null>;
+  findByEmail(email: string): Promise<User | null>;
+  create(data: RegisterUserData): Promise<User>;
 }

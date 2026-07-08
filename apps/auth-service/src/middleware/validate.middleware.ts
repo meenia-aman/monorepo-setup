@@ -26,5 +26,6 @@ export const validate =
       });
     }
 
+    req[type] = zodValidation.data as Request[typeof type];
     next();
   };

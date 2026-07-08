@@ -1,7 +1,6 @@
 import type { NextFunction, Request, Response } from "express";
 import { logger } from "../logger/logger.js";
 import { envConfig } from "../config/env.config.js";
-import { success } from "zod";
 
 export type ErrorType = {
   field: string;
@@ -24,10 +23,17 @@ export const errorMiddleware = (
   const statusCode = err.statusCode || 500;
   const message = err.message || "Internal server error";
 
-  logger.error(`Error message ${message}. Error Stack ${err?.stack}`);
+  logger.error({
+    message,
+    statusCode,
+    stack: err.stack,
+    route: _req.originalUrl,
+    method: _req.method,
+    requestId: _req.requestId,
+  });
 
   res.status(statusCode).send({
-    success: success,
+    success: false,
     statusCode: statusCode,
     message: message,
     errors: err?.errors,

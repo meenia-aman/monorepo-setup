@@ -4,6 +4,7 @@ import { parseZodError } from "../utils/zod.errorparser.js";
 import dotenv from "dotenv";
 
 const envSchema = z.object({
+  SERVICE_NAME: z.string().min(1).default("auth-service"),
   NODE_ENV: z
     .enum(["development", "testing", "production"])
     .default("development"),
@@ -16,6 +17,12 @@ const envSchema = z.object({
     .default(3002),
   BASE_URL: z.string().min(1, "Base url is required"),
   DATABASE_URL: z.string().min(1, "Database url is required"),
+  ACCESS_TOKEN_SECRET: z
+    .string()
+    .min(32, "Access token secret must be at least 32 characters"),
+  ACCESS_TOKEN_EXPIRES_IN: z.string().min(1).default("15m"),
+  REFRESH_TOKEN_EXPIRES_IN_DAYS: z.coerce.number().int().positive().default(30),
+  REFRESH_TOKEN_BYTES: z.coerce.number().int().min(32).max(128).default(64),
 });
 
 dotenv.config();

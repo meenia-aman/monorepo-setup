@@ -37,6 +37,15 @@ export const commonResponses = {
     },
   },
 
+  409: {
+    description: "Conflict",
+    content: {
+      "application/json": {
+        schema: ApiErrorResponseSchema,
+      },
+    },
+  },
+
   500: {
     description: "Internal Server Error",
     content: {

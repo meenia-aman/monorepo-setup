@@ -21,4 +21,5 @@ export const ApiSuccessResponseSchema = <T extends z.ZodTypeAny>(
     statusCode: z.number(),
     message: z.string(),
     data: dataSchema,
+    meta: z.record(z.string(), z.unknown()).optional(),
   });

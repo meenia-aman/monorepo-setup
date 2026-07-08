@@ -8,4 +8,17 @@ export type CreateSessionType = {
   lastActiveAt: Date;
 };
 
-export type UpdateSessionType = Partial<CreateSessionType>;
+export type UpdateSessionType = Partial<
+  Pick<
+    CreateSessionType,
+    | "refreshTokenHash"
+    | "expiresAt"
+    | "lastActiveAt"
+    | "deviceName"
+    | "userAgent"
+    | "ipAddress"
+  >
+> & {
+  isRevoked?: boolean;
+  revokedReason?: string | null;
+};
