@@ -1,0 +1,4 @@
+logs
+
+/src/generated/prisma
+/src/generated/*
