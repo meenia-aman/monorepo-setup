@@ -1,6 +1,6 @@
 import type { Request, Response } from "express";
 import { envConfig } from "../../config/env.config.js";
-import ApiError from "../../utils/api.error.js";
+import { ApiError } from "@learnhub/shared-utils";
 import { REFRESH_TOKEN_COOKIE_NAME } from "./auth.constants.js";
 
 const refreshTokenCookieOptions = {
@@ -8,22 +8,6 @@ const refreshTokenCookieOptions = {
   secure: envConfig.NODE_ENV === "production",
   sameSite: "strict" as const,
   path: "/api/v1/auth",
-};
-
-const parseCookieHeader = (cookieHeader: string | undefined) => {
-  if (!cookieHeader) {
-    return new Map<string, string>();
-  }
-
-  return new Map(
-    cookieHeader.split(";").map((cookie) => {
-      const [rawName, ...rawValue] = cookie.trim().split("=");
-      const name = decodeURIComponent(rawName);
-      const value = decodeURIComponent(rawValue.join("="));
-
-      return [name, value];
-    }),
-  );
 };
 
 export const setRefreshTokenCookie = (res: Response, refreshToken: string) => {
@@ -38,8 +22,9 @@ export const clearRefreshTokenCookie = (res: Response) => {
 };
 
 export const getRefreshTokenFromCookie = (req: Request) => {
-  const cookies = parseCookieHeader(req.headers.cookie);
-  const refreshToken = cookies.get(REFRESH_TOKEN_COOKIE_NAME);
+  const refreshToken = req.cookies?.[REFRESH_TOKEN_COOKIE_NAME] as
+    | string
+    | undefined;
 
   if (!refreshToken) {
     throw new ApiError({

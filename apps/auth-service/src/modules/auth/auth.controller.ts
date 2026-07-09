@@ -1,6 +1,6 @@
 import type { Request, Response, NextFunction } from "express";
-import { asyncHandler } from "../../utils/async.handler.js";
-import ApiResponse from "../../utils/api.response.js";
+import { asyncHandler } from "@learnhub/shared-utils";
+import { ApiResponse } from "@learnhub/shared-utils";
 import { authService } from "./auth.container.js";
 import {
   clearRefreshTokenCookie,

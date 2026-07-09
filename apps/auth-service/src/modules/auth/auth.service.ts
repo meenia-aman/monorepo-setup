@@ -1,4 +1,4 @@
-import ApiResponse from "../../utils/api.response.js";
+import { ApiResponse } from "@learnhub/shared-utils";
 import { comparePassword, hashPassword } from "./auth.helper.js";
 import {
   AccessTokenResponseDto,

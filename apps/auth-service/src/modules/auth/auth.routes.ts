@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { AuthController } from "./auth.controller.js";
-import { validate } from "../../middleware/validate.middleware.js";
+import { validate } from "@learnhub/shared-middleware";
 import { authenticate } from "../../middleware/auth.middleware.js";
 import {
   LoginSchema,

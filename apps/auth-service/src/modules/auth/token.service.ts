@@ -1,6 +1,6 @@
 import { createHash, randomBytes } from "node:crypto";
 import jwt from "jsonwebtoken";
-import ApiError from "../../utils/api.error.js";
+import { ApiError } from "@learnhub/shared-utils";
 import { envConfig } from "../../config/env.config.js";
 
 type TokenType = "access";

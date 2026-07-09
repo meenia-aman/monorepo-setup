@@ -1,6 +1,7 @@
 import type { Response } from "express";
-import ApiError from "./api.error.js";
-import { ErrorType } from "../middleware/error.middleware.js";
+import type { ErrorType } from "@learnhub/shared-types";
+import { ApiError } from "./api-error.js";
+
 /**
  * @description A utility class to ensure consistent response structure across the API, including status code,
  * success indicator, message, and optional data payload. It provides a method to send
@@ -13,11 +14,11 @@ interface SuccessOptions<T> {
   res: Response;
   message: string;
   data?: T;
-  statusCode?: number; // Optional, defaults to 200
-  meta?: Meta; // Optional pagination/metadata
+  statusCode?: number;
+  meta?: Meta;
 }
 
-export default class ApiResponse<T = unknown> {
+export class ApiResponse<T = unknown> {
   statusCode: number;
   message: string;
   data: T | null;
@@ -44,12 +45,7 @@ export default class ApiResponse<T = unknown> {
 
   /**
    * @description Sends the standardized response to the client using the Express Response.
-   * The response is formatted as JSON with statusCode, success, message, and data properties.
-   *
-   * @param  res - The Express Response object used to send the response.
-   * @returns  The Express Response object with the JSON response sent.
    */
-
   static success<T>({
     res,
     message,

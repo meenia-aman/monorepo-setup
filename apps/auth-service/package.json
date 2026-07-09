@@ -1,15 +1,16 @@
 {
   "name": "auth-service",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "LearnHub Authentication Service",
+  "main": "dist/index.js",
   "type": "module",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
     "dev": "tsx watch src/index.ts",
     "build": "tsc",
     "check-types": "tsc --noEmit",
     "start": "node dist/index.js",
+    "test": "vitest run",
+    "test:watch": "vitest",
     "db:migrate": "pnpm prisma migrate dev --name init",
     "db:generate": "pnpm prisma generate",
     "db:validate": "pnpm prisma validate"
@@ -19,21 +20,29 @@
   "license": "ISC",
   "dependencies": {
     "@asteasolutions/zod-to-openapi": "^8.5.0",
+    "@learnhub/shared-logger": "workspace:*",
+    "@learnhub/shared-middleware": "workspace:*",
+    "@learnhub/shared-types": "workspace:*",
+    "@learnhub/shared-utils": "workspace:*",
     "@learnhub/typescript-config": "workspace:*",
     "@prisma/adapter-pg": "^7.8.0",
     "@prisma/client": "^7.8.0",
     "argon2": "^0.44.0",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.5",
     "dotenv": "^17.4.2",
     "express": "^5.2.1",
+    "express-rate-limit": "^7.5.0",
+    "helmet": "^8.1.0",
     "jsonwebtoken": "^9.0.3",
     "pg": "^8.22.0",
     "swagger-ui-express": "^5.0.1",
-    "ua-parser-js": "^2.0.10",
     "uuid": "^14.0.1",
-    "winston": "^3.19.0",
     "zod": "^4.4.3"
   },
   "devDependencies": {
+    "@types/cookie-parser": "^1.4.8",
+    "@types/cors": "^2.8.19",
     "@types/express": "^5.0.6",
     "@types/jsonwebtoken": "^9.0.10",
     "@types/pg": "^8.20.0",
@@ -41,6 +50,7 @@
     "@types/swagger-ui-express": "^4.1.8",
     "prisma": "^7.8.0",
     "tsx": "^4.23.0",
-    "typescript": "^6.0.3"
+    "typescript": "^6.0.3",
+    "vitest": "^3.2.4"
   }
 }

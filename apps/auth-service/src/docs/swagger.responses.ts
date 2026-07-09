@@ -1,4 +1,4 @@
-import { ApiErrorResponseSchema } from "../types/common.response.js";
+import { ApiErrorResponseSchema } from "@learnhub/shared-types";
 
 export const commonResponses = {
   400: {

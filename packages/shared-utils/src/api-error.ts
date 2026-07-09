@@ -1,6 +1,6 @@
-import { ErrorType } from "../middleware/error.middleware.js";
+import type { ErrorType } from "@learnhub/shared-types";
 
-type apiErrorType = {
+type ApiErrorOptions = {
   statusCode: number;
   message: string;
   errors?: ErrorType[];
@@ -15,15 +15,13 @@ type apiErrorType = {
  * @param {number} params.statusCode - HTTP status code associated with the error.
  * @param {string} params.message - A descriptive error message.
  * @param {ErrorType[]} [params.errors=[]] - Additional error details or validation errors.
- *
  */
-
-export default class ApiError extends Error {
+export class ApiError extends Error {
   statusCode: number;
   success: boolean;
   errors?: ErrorType[];
 
-  constructor({ statusCode, message, errors }: apiErrorType) {
+  constructor({ statusCode, message, errors }: ApiErrorOptions) {
     super(message);
 
     this.statusCode = statusCode;

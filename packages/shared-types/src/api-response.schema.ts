@@ -1,5 +1,10 @@
 import { z } from "zod";
 
+export type ErrorType = {
+  field: string;
+  message: string;
+};
+
 export const ValidationErrorSchema = z.object({
   field: z.string(),
   message: z.string(),

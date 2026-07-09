@@ -12,7 +12,7 @@ import {
   SessionResponseSchema,
   UserResponseSchema,
 } from "../modules/auth/auth.dto.js";
-import { ApiSuccessResponseSchema } from "../types/common.response.js";
+import { ApiSuccessResponseSchema } from "@learnhub/shared-types";
 import { commonResponses } from "./swagger.responses.js";
 
 registry.registerPath({

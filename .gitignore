@@ -36,3 +36,9 @@ yarn-error.log*
 # Misc
 .DS_Store
 *.pem
+
+# Logs
+logs
+
+# pnpm store
+.pnpm-store

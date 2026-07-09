@@ -1,5 +1,5 @@
 import type { NextFunction, Request, Response } from "express";
-import ApiError from "../utils/api.error.js";
+import { ApiError } from "@learnhub/shared-utils";
 import { tokenService } from "../modules/auth/auth.container.js";
 
 export const authenticate = (

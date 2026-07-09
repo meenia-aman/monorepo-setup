@@ -1,5 +1,5 @@
 import z from "zod";
-import { parseZodError } from "../utils/zod.errorparser.js";
+import { parseZodError } from "@learnhub/shared-utils";
 
 import dotenv from "dotenv";
 
@@ -17,6 +17,7 @@ const envSchema = z.object({
     .default(3002),
   BASE_URL: z.string().min(1, "Base url is required"),
   DATABASE_URL: z.string().min(1, "Database url is required"),
+  CORS_ORIGIN: z.string().min(1, "CORS origin is required").default("*"),
   ACCESS_TOKEN_SECRET: z
     .string()
     .min(32, "Access token secret must be at least 32 characters"),

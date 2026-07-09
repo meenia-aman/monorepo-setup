@@ -1,159 +1,130 @@
-# Turborepo starter
+# 🎓 LearnHub Monorepo Backend
 
-This Turborepo starter is maintained by the Turborepo core team.
+A production-grade, highly scalable monorepo setup for LearnHub backend, powered by **Turborepo**, **pnpm Workspaces**, and **TypeScript**. Built to scale to 5+ microservices with shared packages for utility, middleware, types, and logging.
 
-## Using this example
+---
 
-Run the following command:
+## 🏗️ Architecture Overview
 
-```sh
-npx create-turbo@latest
+The codebase is structured as a monorepo containing services under `apps/` and reusable configurations/utilities under `packages/`.
+
+```mermaid
+graph TD
+    subgraph apps [Microservices - apps/*]
+        auth[auth-service]
+        service2[Course Service - Future]
+        service3[Payment Service - Future]
+    end
+
+    subgraph packages [Shared Packages - packages/*]
+        middleware[@learnhub/shared-middleware]
+        utils[@learnhub/shared-utils]
+        types[@learnhub/shared-types]
+        logger[@learnhub/shared-logger]
+        tsconfig[@learnhub/typescript-config]
+        eslint[@repo/eslint-config]
+    end
+
+    auth --> middleware
+    auth --> utils
+    auth --> types
+    auth --> logger
+    auth --> tsconfig
+
+    middleware --> utils
+    middleware --> types
+    utils --> types
 ```
 
-## What's inside?
+### 📂 Folder Structure
 
-This Turborepo includes the following packages/apps:
-
-### Apps and Packages
-
-- `docs`: a [Next.js](https://nextjs.org/) app
-- `web`: another [Next.js](https://nextjs.org/) app
-- `@repo/ui`: a stub React component library shared by both `web` and `docs` applications
-- `@repo/eslint-config`: `eslint` configurations (includes `eslint-config-next` and `eslint-config-prettier`)
-- `@repo/typescript-config`: `tsconfig.json`s used throughout the monorepo
-
-Each package/app is 100% [TypeScript](https://www.typescriptlang.org/).
-
-### Utilities
-
-This Turborepo has some additional tools already setup for you:
-
-- [TypeScript](https://www.typescriptlang.org/) for static type checking
-- [ESLint](https://eslint.org/) for code linting
-- [Prettier](https://prettier.io) for code formatting
-
-### Build
-
-To build all apps and packages, run the following command:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
-
-```sh
-cd my-turborepo
-turbo build
+```
+├── apps/
+│   └── auth-service/               # Express Auth Service (Port: 3002)
+│       ├── prisma/                 # Prisma database schema
+│       └── src/
+│           ├── config/             # Zod-validated environment config
+│           ├── docs/               # OpenAPI Swagger definitions
+│           ├── middleware/         # App-specific middleware
+│           └── modules/            # Layered domain modules (Controller, Service, Repository)
+├── packages/
+│   ├── eslint-config/              # Shared ESLint configurations
+│   ├── shared-logger/              # Reusable Winston structured logger factory
+│   ├── shared-middleware/          # Shared request validate, request logging, and error middleware
+│   ├── shared-types/               # Reusable Zod API schemas and Express typings
+│   ├── shared-utils/               # Common ApiError, ApiResponse, and asyncHandler utils
+│   └── typescript-config/          # Shared tsconfig blueprints
+├── docker-compose.yml              # Local database and infrastructure orchestrator
+└── turbo.json                      # Turborepo task pipeline config
 ```
 
-Without global `turbo`, use your package manager:
+---
 
-```sh
-cd my-turborepo
-npx turbo build
-pnpm dlx turbo build
-pnpm exec turbo build
-```
+## ⚡ Quick Start
 
-You can build a specific package by using a [filter](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters):
+### Prerequisites
+- [Node.js](https://nodejs.org/) v18+
+- [pnpm](https://pnpm.io/) v9+
+- [Docker](https://www.docker.com/) (optional, for local DB & Redis)
 
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
+### Setup & Installation
 
-```sh
-turbo build --filter=docs
-```
+1. **Clone the repository:**
+   ```bash
+   git clone <repository-url>
+   cd learnhub
+   ```
 
-Without global `turbo`:
+2. **Install all workspace dependencies:**
+   ```bash
+   pnpm install
+   ```
 
-```sh
-npx turbo build --filter=docs
-pnpm exec turbo build --filter=docs
-pnpm exec turbo build --filter=docs
-```
+3. **Start postgres and redis containers:**
+   ```bash
+   docker compose up -d postgres redis
+   ```
 
-### Develop
+4. **Run migrations and generate client:**
+   ```bash
+   pnpm --filter auth-service db:migrate
+   pnpm --filter auth-service db:generate
+   ```
 
-To develop all apps and packages, run the following command:
+5. **Start development server:**
+   ```bash
+   pnpm dev
+   ```
 
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
+---
 
-```sh
-cd my-turborepo
-turbo dev
-```
+## 🛠️ Build & Task Pipeline
 
-Without global `turbo`, use your package manager:
+This repository uses **Turborepo** to orchestrate build, test, lint, and formatting pipelines with caching support.
 
-```sh
-cd my-turborepo
-npx turbo dev
-pnpm exec turbo dev
-pnpm exec turbo dev
-```
+- **Start all services in development mode:** `pnpm dev`
+- **Build all services and packages:** `pnpm build`
+- **Run linter across monorepo:** `pnpm lint`
+- **Typecheck codebases:** `pnpm check-types`
+- **Run test suites:** `pnpm test`
+- **Format code using Prettier:** `pnpm format`
 
-You can develop a specific package by using a [filter](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters):
+---
 
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
+## 🔒 Security Hardening
 
-```sh
-turbo dev --filter=web
-```
+- **Rate Limiting:** Distinct strict limits for auth-sensitive routes (`/register`, `/login`, `/refresh-token`) to prevent brute-force attacks.
+- **Helmet:** Automatically configures essential security HTTP headers to defend against clickjacking, script injection, and sniffing.
+- **CORS:** Controlled cross-origin access configuration via env configs.
+- **Hashed Sessions:** Refresh tokens are never stored plain-text; SHA-256 hashes protect tokens in database storage.
+- **HTTP-Only Cookies:** Secure refresh tokens scoped explicitly to the rotation path.
 
-Without global `turbo`:
+---
 
-```sh
-npx turbo dev --filter=web
-pnpm exec turbo dev --filter=web
-pnpm exec turbo dev --filter=web
-```
+## 📦 Copy-Pasting Auth Module (For Freelance Work)
 
-### Remote Caching
-
-> [!TIP]
-> Vercel Remote Cache is free for all plans. Get started today at [vercel.com](https://vercel.com/signup?utm_source=remote-cache-sdk&utm_campaign=free_remote_cache).
-
-Turborepo can use a technique known as [Remote Caching](https://turborepo.dev/docs/core-concepts/remote-caching) to share cache artifacts across machines, enabling you to share build caches with your team and CI/CD pipelines.
-
-By default, Turborepo will cache locally. To enable Remote Caching you will need an account with Vercel. If you don't have an account you can [create one](https://vercel.com/signup?utm_source=turborepo-examples), then enter the following commands:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
-
-```sh
-cd my-turborepo
-turbo login
-```
-
-Without global `turbo`, use your package manager:
-
-```sh
-cd my-turborepo
-npx turbo login
-pnpm exec turbo login
-pnpm exec turbo login
-```
-
-This will authenticate the Turborepo CLI with your [Vercel account](https://vercel.com/docs/concepts/personal-accounts/overview).
-
-Next, you can link your Turborepo to your Remote Cache by running the following command from the root of your Turborepo:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
-
-```sh
-turbo link
-```
-
-Without global `turbo`:
-
-```sh
-npx turbo link
-pnpm exec turbo link
-pnpm exec turbo link
-```
-
-## Useful Links
-
-Learn more about the power of Turborepo:
-
-- [Tasks](https://turborepo.dev/docs/crafting-your-repository/running-tasks)
-- [Caching](https://turborepo.dev/docs/crafting-your-repository/caching)
-- [Remote Caching](https://turborepo.dev/docs/core-concepts/remote-caching)
-- [Filtering](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters)
-- [Configuration Options](https://turborepo.dev/docs/reference/configuration)
-- [CLI Usage](https://turborepo.dev/docs/reference/command-line-reference)
+The `auth` module under `apps/auth-service/src/modules/auth` is designed with minimal coupling. To reuse it in another project:
+1. Copy the `auth` directory.
+2. Port the `User`, `Session`, and `Role` definitions from `apps/auth-service/prisma/schema.prisma`.
+3. Configure the environment variables (see `apps/auth-service/.env.sample`).
+4. Update imports to your shared libraries or copy the utility helpers.

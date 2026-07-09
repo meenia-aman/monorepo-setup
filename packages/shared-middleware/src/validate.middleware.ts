@@ -1,17 +1,16 @@
 import type { ZodType } from "zod";
 import type { Request, Response, NextFunction } from "express";
-import ApiResponse from "../utils/api.response.js";
-import { parseZodError } from "../utils/zod.errorparser.js";
+import { ApiResponse, parseZodError } from "@learnhub/shared-utils";
 
 /**
- *@description Validate middleware take the zodSchema and validate the requested data,
- * by default it is selected to body and for other type like query and params we can pass another
- * variable name as type as validateType
+ * @description Validate middleware takes a Zod schema and validates the requested data.
+ * By default it validates the body, for other types like query and params
+ * pass the type as the second argument.
  */
+type ValidateType = "body" | "query" | "params";
 
-type validateType = "body" | "query" | "params";
 export const validate =
-  <T>(schema: ZodType<T>, type: validateType = "body") =>
+  <T>(schema: ZodType<T>, type: ValidateType = "body") =>
   (req: Request, _res: Response, next: NextFunction) => {
     const data = req[type];
     const zodValidation = schema.safeParse(data);
