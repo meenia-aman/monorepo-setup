@@ -27,14 +27,6 @@ app.use(requestLogger);
 app.get("/health", (_req, res) => {
   res.json({
     status: "ok",
-    service: "auth-service",
-    message: "AuthService working fine",
-  });
-});
-
-app.get("/liveness", (_req, res) => {
-  res.json({
-    status: "ok",
     service: envConfig.SERVICE_NAME,
   });
 });
