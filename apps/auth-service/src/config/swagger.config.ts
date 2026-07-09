@@ -2,12 +2,13 @@ import {
   OpenAPIRegistry,
   OpenApiGeneratorV3,
 } from "@asteasolutions/zod-to-openapi";
-import { OpenAPIObject } from "@asteasolutions/zod-to-openapi/dist/types.js";
 import { envConfig } from "./env.config.js";
 
 export const registry = new OpenAPIRegistry();
 
-export const generateOpenApiDocument = (): OpenAPIObject => {
+export const generateOpenApiDocument = (): ReturnType<
+  OpenApiGeneratorV3["generateDocument"]
+> => {
   const generator = new OpenApiGeneratorV3(registry.definitions);
 
   const document = generator.generateDocument({
