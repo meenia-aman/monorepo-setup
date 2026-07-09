@@ -12,7 +12,9 @@ registry.registerComponent("securitySchemes", "bearerAuth", {
   bearerFormat: "JWT",
 });
 
-export const generateOpenApiDocument = (): object => {
+type OpenApiDocument = ReturnType<OpenApiGeneratorV3["generateDocument"]>;
+
+export const generateOpenApiDocument = (): OpenApiDocument => {
   const generator = new OpenApiGeneratorV3(registry.definitions);
 
   const document = generator.generateDocument({
@@ -24,7 +26,8 @@ export const generateOpenApiDocument = (): object => {
     },
     servers: [
       {
-        url: `${envConfig.BASE_URL}`,
+        url: envConfig.BASE_URL,
+        description: envConfig.NODE_ENV,
       },
     ],
   });
