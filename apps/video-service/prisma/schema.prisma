@@ -1,0 +1,72 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model UploadSession {
+  id                  String               @id @default(uuid())
+  instructorId        String
+  courseId            String
+  courseVideoId       String
+  protocol            UploadProtocol       @default(TUS)
+  status              UploadSessionStatus  @default(PENDING)
+  fileName            String               @db.VarChar(255)
+  fileSizeBytes       BigInt
+  chunkSizeBytes      Int
+  totalChunks         Int
+  uploadedChunksCount Int                  @default(0)
+  uploadUrl           String               @db.Text
+  cloudflareVideoUid  String?              @db.VarChar(255)
+  maxDurationSeconds  Int
+  expiresAt           DateTime
+  finalizedAt         DateTime?
+  failureReason       String?              @db.Text
+  createdAt           DateTime             @default(now())
+  updatedAt           DateTime             @updatedAt
+  chunks              UploadChunk[]
+
+  @@index([instructorId])
+  @@index([courseId, courseVideoId])
+  @@index([status])
+  @@index([cloudflareVideoUid])
+}
+
+model UploadChunk {
+  id              String            @id @default(uuid())
+  uploadSessionId String
+  chunkIndex      Int
+  sizeBytes       Int
+  status          UploadChunkStatus @default(PENDING)
+  checksum        String?           @db.VarChar(255)
+  uploadedAt      DateTime?
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+  uploadSession   UploadSession     @relation(fields: [uploadSessionId], references: [id], onDelete: Cascade)
+
+  @@unique([uploadSessionId, chunkIndex])
+  @@index([uploadSessionId])
+}
+
+enum UploadProtocol {
+  TUS
+  DIRECT
+}
+
+enum UploadSessionStatus {
+  PENDING
+  UPLOADING
+  FINALIZING
+  COMPLETED
+  FAILED
+  CANCELLED
+}
+
+enum UploadChunkStatus {
+  PENDING
+  UPLOADED
+  FAILED
+}

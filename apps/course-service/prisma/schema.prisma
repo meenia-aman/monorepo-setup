@@ -1,0 +1,66 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Course {
+  id           String        @id @default(uuid())
+  instructorId String
+  title        String        @db.VarChar(120)
+  slug         String        @unique @db.VarChar(160)
+  description  String?       @db.Text
+  level        CourseLevel   @default(BEGINNER)
+  status       CourseStatus  @default(DRAFT)
+  priceCents   Int           @default(0)
+  currency     String        @default("USD") @db.VarChar(3)
+  thumbnailUrl String?       @db.Text
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  videos       CourseVideo[]
+
+  @@index([instructorId])
+  @@index([status])
+}
+
+model CourseVideo {
+  id                 String            @id @default(uuid())
+  courseId           String
+  title              String            @db.VarChar(120)
+  description        String?           @db.Text
+  position           Int
+  durationSeconds    Int?
+  status             CourseVideoStatus @default(PENDING_UPLOAD)
+  uploadSessionId    String?
+  cloudflareVideoUid String?
+  playbackUrl        String?           @db.Text
+  createdAt          DateTime          @default(now())
+  updatedAt          DateTime          @updatedAt
+  course             Course            @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@unique([courseId, position])
+  @@index([courseId])
+  @@index([cloudflareVideoUid])
+}
+
+enum CourseLevel {
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+}
+
+enum CourseStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum CourseVideoStatus {
+  PENDING_UPLOAD
+  UPLOADING
+  READY
+  FAILED
+}
